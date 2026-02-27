@@ -1,0 +1,42 @@
+//@version=5
+indicator("MACD Trend Filter", overlay=false)
+
+// MACD with Trend Filter Strategy
+// Community Indicator from TradingView
+// 
+// Trading Logic:
+// - Buy when MACD > Signal AND Price > EMA200
+// - Sell when MACD < Signal AND Price < EMA200
+// - Risk Management: Combine with trend filter
+
+// MACD Parameters
+fast = ta.ema(close, 12)
+slow = ta.ema(close, 26)
+macd = fast - slow
+signal = ta.ema(macd, 9)
+histogram = macd - signal
+
+// Trend Filter
+ema200 = ta.ema(close, 200)
+
+// Buy Signal: MACD above signal + Price above EMA200
+buySignal = ta.crossover(macd, signal) and close > ema200
+
+// Sell Signal: MACD below signal + Price below EMA200  
+sellSignal = ta.crossunder(macd, signal) and close < ema200
+
+// Plot MACD
+plot(macd, color=color.blue, title="MACD")
+plot(signal, color=color.red, title="Signal")
+plot(histogram, color=histogram > 0 ? color.green : color.red, title="Histogram", style=plot.style_columns, alpha=50)
+
+// Plot EMA200 on main chart
+plot(ema200, color=color.orange, title="EMA200", linewidth=2)
+
+// Plot signals
+plotshape(buySignal, title="Buy Signal", location=location.bottom, color=color.green, style=shape.labelup, text="BUY")
+plotshape(sellSignal, title="Sell Signal", location=location.top, color=color.red, style=shape.labeldown, text="SELL")
+
+// Alert
+alertcondition(buySignal, title="Buy Signal", message="MACD Trend Filter Buy")
+alertcondition(sellSignal, title="Sell Signal", message="MACD Trend Filter Sell")

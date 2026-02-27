@@ -1,0 +1,49 @@
+//@version=5
+indicator("ATR Range Break", overlay=true)
+
+// ATR Range Breakout Strategy
+// Community Indicator from TradingView
+//
+// Trading Logic:
+// - Calculate opening range (first bar's range)
+// - Buy above opening range + ATR
+// - Sell below opening range - ATR
+// - Best suited for volatile markets
+
+// ATR Calculation
+atrLength = 14
+atr = ta.atr(atrLength)
+
+// Opening range
+openingHigh = high
+openingLow = low
+
+// 20-period range
+highestHigh = ta.highest(high, 20)
+lowestLow = ta.lowest(low, 20)
+rangeMid = (highestHigh + lowestLow) / 2
+
+// Buy level: break above with ATR confirmation
+buyLevel = highestHigh + atr
+sellLevel = lowestLow - atr
+
+// Signals
+buySignal = close > buyLevel and close[1] <= buyLevel
+sellSignal = close < sellLevel and close[1] >= sellLevel
+
+// Plot levels
+plot(highestHigh, color=color.green, title="Highest High", linewidth=2)
+plot(lowestLow, color=color.red, title="Lowest Low", linewidth=2)
+plot(buyLevel, color=color.blue, title="Buy Level", style=plot.style_dashed)
+plot(sellLevel, color=color.orange, title="Sell Level", style=plot.style_dashed)
+
+// Plot ATR
+plot(atr, color=color.purple, title="ATR", linewidth=1)
+
+// Shapes for signals
+plotshape(buySignal, title="Buy", location=location.belowbar, color=color.green, style=shape.triangleup, size=size.small)
+plotshape(sellSignal, title="Sell", location=location.abovebar, color=color.red, style=shape.triangledown, size=size.small)
+
+// Alerts
+alertcondition(buySignal, title="Buy Alert", message="ATR Range Break - Buy")
+alertcondition(sellSignal, title="Sell Alert", message="ATR Range Break - Sell")
